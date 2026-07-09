@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Draft history</title></head>
+<body style="font-family: -apple-system, Arial, sans-serif; max-width: 720px; margin: 24px auto;">
+  <h1>Draft history</h1>
+  <table cellpadding="8" style="border-collapse: collapse; width: 100%;">
+    <tr style="background:#f0f0f0; text-align:left;">
+      <th>Run date</th><th>Status</th><th>Approved / Total</th><th>Savings</th>
+    </tr>
+    {% for row in rows %}
+    <tr style="border-bottom: 1px solid #eee;">
+      <td>{{ row.draft.run_date }}</td>
+      <td>{{ row.draft.status }}</td>
+      <td>{{ row.approved_count }} / {{ row.total_count }}</td>
+      <td>${{ "%.2f"|format(row.savings) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

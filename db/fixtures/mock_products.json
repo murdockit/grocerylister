@@ -1,0 +1,72 @@
+{
+  "milk": [
+    {
+      "upc": "0001111041700",
+      "description": "Kroger Vitamin D Whole Milk, 1 Gallon",
+      "brand": "Kroger",
+      "categories": ["Dairy"],
+      "items": [{"price": {"regular": 3.79, "promo": 2.99}}]
+    },
+    {
+      "upc": "0001111041701",
+      "description": "Simple Truth Organic 2% Milk, Half Gallon",
+      "brand": "Simple Truth",
+      "categories": ["Dairy"],
+      "items": [{"price": {"regular": 4.49, "promo": 0}}]
+    }
+  ],
+  "eggs": [
+    {
+      "upc": "0001111020814",
+      "description": "Kroger Large AA Eggs, 12 Count",
+      "brand": "Kroger",
+      "categories": ["Dairy"],
+      "items": [{"price": {"regular": 3.29, "promo": 2.49}}]
+    }
+  ],
+  "chicken breast": [
+    {
+      "upc": "0002114000116",
+      "description": "Boneless Skinless Chicken Breast, per lb",
+      "brand": "Kroger",
+      "categories": ["Meat"],
+      "items": [{"price": {"regular": 4.99, "promo": 2.99}}]
+    }
+  ],
+  "coffee": [
+    {
+      "upc": "0004310019108",
+      "description": "Folgers Classic Roast Ground Coffee, 30.5 oz",
+      "brand": "Folgers",
+      "categories": ["Beverages"],
+      "items": [{"price": {"regular": 11.99, "promo": 8.99}}]
+    }
+  ],
+  "bananas": [
+    {
+      "upc": "0000000004011",
+      "description": "Bananas, per lb",
+      "brand": null,
+      "categories": ["Produce"],
+      "items": [{"price": {"regular": 0.59, "promo": 0}}]
+    }
+  ],
+  "ice cream": [
+    {
+      "upc": "0007679001433",
+      "description": "Breyers Natural Vanilla Ice Cream, 48 oz",
+      "brand": "Breyers",
+      "categories": ["Frozen"],
+      "items": [{"price": {"regular": 6.49, "promo": 3.99}}]
+    }
+  ],
+  "paper towels": [
+    {
+      "upc": "0003700095603",
+      "description": "Bounty Paper Towels, 8 Double Rolls",
+      "brand": "Bounty",
+      "categories": ["Household"],
+      "items": [{"price": {"regular": 21.99, "promo": 15.99}}]
+    }
+  ]
+}

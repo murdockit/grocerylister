@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Cart update</title></head>
+<body style="font-family: -apple-system, Arial, sans-serif; max-width: 720px; margin: 24px auto;">
+  <h1>Cart update for {{ draft.run_date }}</h1>
+  <ul>
+    {% for r in results %}
+    <li>
+      {% if r.status == "ok" %}✅{% else %}❌{% endif %}
+      {{ r.description }}
+      {% if r.status != "ok" %} — {{ r.error }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a href="/history">View history</a></p>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: -apple-system, Arial, sans-serif; color: #222;">
+  <h2>This week's grocery deals ({{ run_date }})</h2>
+  <p>Ranked by score. Items scoring {{ auto_check_threshold }}+ will be pre-checked on the approval page.</p>
+  <table cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+    <tr style="background:#f0f0f0; text-align:left;">
+      <th>Item</th><th>Promo</th><th>Regular</th><th>Score</th><th>Why</th>
+    </tr>
+    {% for line in lines %}
+    <tr style="border-bottom: 1px solid #eee;">
+      <td>{{ line.item.description }}</td>
+      <td>${{ "%.2f"|format(line.promo_price) }}</td>
+      <td><s>${{ "%.2f"|format(line.regular_price) }}</s></td>
+      <td>{{ line.llm_score }}</td>
+      <td>{{ line.llm_reason }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top: 24px;">
+    <a href="{{ approve_url }}" style="background:#0a7d3c; color:#fff; padding:12px 20px; text-decoration:none; border-radius:6px;">
+      Review &amp; approve
+    </a>
+  </p>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Loaded at startup to seed the `preferences` table (only if it's empty).
+# keyword: passed to the Kroger Products API as filter.term during ingest.
+# weight: relative importance in the LLM scoring prompt (higher = more relevant).
+categories:
+  - name: Dairy
+    weight: 1.0
+  - name: Produce
+    weight: 1.0
+  - name: Meat
+    weight: 1.0
+
+keywords:
+  - term: milk
+    weight: 1.5
+  - term: eggs
+    weight: 1.5
+  - term: chicken breast
+    weight: 1.2
+  - term: coffee
+    weight: 1.0
+  - term: bananas
+    weight: 1.0
+  - term: ice cream
+    weight: 0.6
+  - term: paper towels
+    weight: 0.8
+  - term: bread
+    weight: 1.0
+  - term: yogurt
+    weight: 0.8
+  - term: cheese
+    weight: 0.8
