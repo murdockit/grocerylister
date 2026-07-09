@@ -1,15 +1,15 @@
 # Weekly Ad Deal Aggregator
 
 Self-hosted service that runs weekly, pulls current sale/promo prices from Kroger for
-your store, uses Claude to score deals against your purchase habits, emails you a
-draft list for approval, and pushes approved items into your Kroger cart via the
-Kroger Cart API.
+your store, uses Google Gemini to score deals against your purchase habits, emails
+you a draft list for approval, and pushes approved items into your Kroger cart via
+the Kroger Cart API.
 
 ## Architecture
 
 - **FastAPI** web app (`app/`) — `/health`, approval page, Kroger OAuth callback, history.
 - **APScheduler**, running in-process — fires the full pipeline weekly (`app/scheduler.py`).
-- **Jobs** (`jobs/`) — `ingest.py` (Kroger deals), `score.py` (Claude scoring),
+- **Jobs** (`jobs/`) — `ingest.py` (Kroger deals), `score.py` (LLM scoring),
   `pipeline.py` (orchestration), `notify.py` (email), `habits.py` (learning from past
   decisions), `maintenance.py` (draft expiry).
 - **SQLite** on a mounted volume (`/data/app.db`).
@@ -17,13 +17,17 @@ Kroger Cart API.
   the live [developer.kroger.com](https://developer.kroger.com) docs before depending
   on this in production; the docs portal is a JS SPA that couldn't be crawled at
   build time, so the client was built from search-confirmed public documentation.
+- All LLM-provider specifics live in `app/llm.py` (currently Google Gemini via the
+  `google-genai` SDK, using structured JSON output). `jobs/score.py` only depends on
+  the `LLMClient` protocol, so swapping providers later means changing `app/llm.py`
+  alone.
 
 ## Quick start
 
 ```bash
 cp .env.example .env
 # fill in SMTP_* and NOTIFY_EMAIL at minimum to see draft emails.
-# Kroger + Anthropic credentials are needed for a real (non-mock) run.
+# Kroger + Gemini credentials are needed for a real (non-mock) run.
 
 docker compose up --build
 ```
@@ -61,8 +65,10 @@ an email with a link back to `/auth/kroger/start`.
 See `.env.example` for the full list. Notable knobs:
 
 - `MOCK_KROGER` — serve fixture data instead of calling the real Kroger API.
-- `ANTHROPIC_MODEL` — defaults to `claude-opus-4-8`; override with a cheaper model
-  (e.g. `claude-sonnet-5`) if you want to cut the cost of the weekly scoring call.
+- `GEMINI_MODEL` — defaults to `gemini-flash-latest` (Google's auto-updating alias
+  for the current GA flash-tier model). Pin to a dated model id (verify current
+  names at [ai.google.dev/gemini-api/docs/models](https://ai.google.dev/gemini-api/docs/models))
+  if you want a stable target instead of an auto-updating one.
 - `DEAL_SCORE_THRESHOLD` / `AUTO_CHECK_THRESHOLD` — draft inclusion and
   pre-checked-on-approval-page cutoffs.
 - `SCHEDULE_CRON_DAY_OF_WEEK` / `_HOUR` / `_MINUTE` — when the weekly pipeline fires.
@@ -79,8 +85,8 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-Covers: deal filtering, prompt construction, forced-tool-call JSON parsing (mocked
-Anthropic client), Kroger token refresh + rotation (mocked httpx via `respx`), and
+Covers: deal filtering, prompt construction, structured-output JSON parsing (mocked
+`LLMClient`), Kroger token refresh + rotation (mocked httpx via `respx`), and
 approval-link signing/expiry.
 
 ## Non-goals (v1)

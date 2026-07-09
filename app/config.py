@@ -15,9 +15,9 @@ class Settings(BaseSettings):
     kroger_api_base: str = "https://api.kroger.com/v1"
     mock_kroger: bool = False
 
-    # Anthropic
-    anthropic_api_key: str = ""
-    anthropic_model: str = "claude-opus-4-8"
+    # Gemini (deal scoring LLM — see app/llm.py)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-flash-latest"
 
     # SMTP
     smtp_host: str = ""

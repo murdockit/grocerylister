@@ -1,6 +1,6 @@
 You are helping score this week's grocery store deals for one household, so it
-can decide which ones are actually worth buying. You are not writing prose —
-you must call the `score_deals` tool with your results.
+can decide which ones are actually worth buying. Respond with structured data
+only, matching the required response schema — one entry per deal below.
 
 ## This week's deals
 {% for d in deals %}
@@ -26,5 +26,5 @@ Weigh these factors:
 - Items with no promo signal or a promo price of 0 (data glitch) should score
   very low regardless of category fit.
 
-Call `score_deals` exactly once with one entry per deal above, in the same
-order, using each deal's `upc` verbatim.
+Return exactly one entry per deal listed above, in the same order, using each
+deal's `upc` verbatim.

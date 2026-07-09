@@ -1,46 +1,19 @@
 """Phase 2: score this week's deals against the household's habit profile
-using the Anthropic API, with a forced tool call for strict JSON output."""
+using an LLM (see app/llm.py), asking for strict structured JSON output."""
 from __future__ import annotations
 
 import datetime as dt
 from pathlib import Path
 from typing import Any
 
-import anthropic
 import jinja2
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
+from app.llm import LLMClient, GeminiClient
 from app.models import Item, PriceHistory
 from jobs.habits import build_habit_summary
 
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "scoring_prompt.md"
-
-SCORE_DEALS_TOOL = {
-    "name": "score_deals",
-    "description": "Report a 0-100 buy-worthiness score and a short reason for every deal listed in the prompt, in the same order.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "scores": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "upc": {"type": "string", "description": "UPC copied verbatim from the deal list"},
-                        "score": {"type": "integer", "description": "0-100 buy-worthiness score"},
-                        "reason": {"type": "string", "description": "One-sentence reason, <=140 chars"},
-                    },
-                    "required": ["upc", "score", "reason"],
-                    "additionalProperties": False,
-                },
-            },
-        },
-        "required": ["scores"],
-        "additionalProperties": False,
-    },
-    "strict": True,
-}
 
 
 def get_current_deals(session: Session, run_date: dt.date, limit: int) -> list[dict[str, Any]]:
@@ -78,7 +51,9 @@ def build_prompt(deals: list[dict[str, Any]], habit_summary: str) -> str:
     return template.render(deals=deals, habit_summary=habit_summary)
 
 
-def score_deals(session: Session, run_date: dt.date | None = None, client: "anthropic.Anthropic | None" = None) -> list[dict[str, Any]]:
+def score_deals(session: Session, run_date: dt.date | None = None, llm_client: LLMClient | None = None) -> list[dict[str, Any]]:
+    from app.config import get_settings
+
     settings = get_settings()
     run_date = run_date or dt.datetime.now(dt.timezone.utc).date()
 
@@ -89,21 +64,10 @@ def score_deals(session: Session, run_date: dt.date | None = None, client: "anth
     habit_summary = build_habit_summary(session)
     prompt = build_prompt(deals, habit_summary)
 
-    client = client or anthropic.Anthropic(api_key=settings.anthropic_api_key)
-    response = client.messages.create(
-        model=settings.anthropic_model,
-        max_tokens=8000,
-        thinking={"type": "disabled"},
-        tools=[SCORE_DEALS_TOOL],
-        tool_choice={"type": "tool", "name": "score_deals"},
-        messages=[{"role": "user", "content": prompt}],
-    )
+    llm_client = llm_client or GeminiClient(settings)
+    scores = llm_client.score_deals(prompt)
 
-    tool_use = next((b for b in response.content if b.type == "tool_use" and b.name == "score_deals"), None)
-    if tool_use is None:
-        return []
-
-    scores_by_upc = {s["upc"]: s for s in tool_use.input.get("scores", [])}
+    scores_by_upc = {s.upc: s for s in scores}
     results = []
     for deal in deals:
         score_entry = scores_by_upc.get(deal["upc"])
@@ -114,7 +78,7 @@ def score_deals(session: Session, run_date: dt.date | None = None, client: "anth
             "upc": deal["upc"],
             "regular_price": deal["regular_price"],
             "promo_price": deal["promo_price"],
-            "score": max(0, min(100, int(score_entry["score"]))),
-            "reason": score_entry["reason"],
+            "score": max(0, min(100, int(score_entry.score))),
+            "reason": score_entry.reason,
         })
     return results
